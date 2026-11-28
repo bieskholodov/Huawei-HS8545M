@@ -6,11 +6,21 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_USERNAME, CONF_PASSWORD
 from homeassistant.data_entry_flow import FlowResult
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 # Импортируем наш асинхронный клиент, DOMAIN и исключение InvalidAuth из __init__.py
 from . import DOMAIN, HuaweiTelnetClient, InvalidAuth
 
 _LOGGER = logging.getLogger(__name__)
+
+PASSWORD_SELECTOR = TextSelector(
+    TextSelectorConfig(type=TextSelectorType.PASSWORD)
+)
+
 
 class HuaweiWapConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Поток конфигурации для Huawei WAP Tracker."""
@@ -55,7 +65,7 @@ class HuaweiWapConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         DATA_SCHEMA = vol.Schema({
             vol.Required(CONF_HOST, default="192.168.100.1"): str,
             vol.Required(CONF_USERNAME, default="root"): str,
-            vol.Required(CONF_PASSWORD): str,
+            vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR,
         })
 
         return self.async_show_form(
@@ -106,7 +116,7 @@ class HuaweiWapConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="reauth_confirm",
             data_schema=vol.Schema({
                 vol.Required(CONF_USERNAME, default=current_username): str,
-                vol.Required(CONF_PASSWORD): str,
+                vol.Required(CONF_PASSWORD): PASSWORD_SELECTOR,
             }),
             errors=errors,
             description_placeholders={"host": current_host},
