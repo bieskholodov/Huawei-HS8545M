@@ -8,6 +8,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.restore_state import RestoreEntity
+from homeassistant.exceptions import HomeAssistantError
 
 # Импортируем DOMAIN из __init__.py
 from . import DOMAIN
@@ -60,8 +61,9 @@ class HuaweiLedSwitch(CoordinatorEntity, RestoreEntity, SwitchEntity):
             await self.client.execute_single_command("set led switch on")
             self._is_on = True
             self.async_write_ha_state()
-        except Exception as e:
-            _LOGGER.error("Ошибка переключения светодиодов роутера (on): %s", e)
+        except Exception as err:
+            _LOGGER.error("Ошибка переключения светодиодов роутера (on): %s", err)
+            raise HomeAssistantError("Не удалось включить диагностический индикатор") from err
 
     async def async_turn_off(self, **kwargs) -> None:
         """Выключение светодиодов через центральный асинхронный клиент."""
@@ -70,8 +72,9 @@ class HuaweiLedSwitch(CoordinatorEntity, RestoreEntity, SwitchEntity):
             await self.client.execute_single_command("set led switch off")
             self._is_on = False
             self.async_write_ha_state()
-        except Exception as e:
-            _LOGGER.error("Ошибка переключения светодиодов роутера (off): %s", e)
+        except Exception as err:
+            _LOGGER.error("Ошибка переключения светодиодов роутера (off): %s", err)
+            raise HomeAssistantError("Не удалось выключить диагностический индикатор") from err
 
     @property
     def device_info(self) -> DeviceInfo:

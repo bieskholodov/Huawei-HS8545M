@@ -70,9 +70,9 @@ class HuaweiWanIPSensor(HuaweiBaseSensor):
         self._attr_unique_id = f"huawei_router_wan_ip_{entry.entry_id}"
 
     @property
-    def native_value(self) -> str:
-        if not self.coordinator.data: 
-            return "Неизвестно"
+    def native_value(self) -> str | None:
+        if not self.coordinator.data:
+            return None
         sys_data = self.coordinator.data.get("sys", "")
         match = WAN_IP_REGEX.search(sys_data)
         if match: 
@@ -81,7 +81,7 @@ class HuaweiWanIPSensor(HuaweiBaseSensor):
             fallback = re.search(r'TABLE_OF_WAN_IPV4_ADDR\s*#####.*?Address\s+(?P<ip>(?:\d{1,3}\.){3}\d{1,3})', sys_data, re.DOTALL | re.IGNORECASE)
             if fallback: 
                 return fallback.group("ip")
-        return "Отключен"
+        return None
 
 
 class HuaweiCpuSensor(HuaweiBaseSensor):
@@ -97,11 +97,11 @@ class HuaweiCpuSensor(HuaweiBaseSensor):
         self._attr_unique_id = f"huawei_router_cpu_usage_{entry.entry_id}"
 
     @property
-    def native_value(self) -> int:
-        if not self.coordinator.data: 
-            return 0
+    def native_value(self) -> int | None:
+        if not self.coordinator.data:
+            return None
         match = CPU_REGEX.search(self.coordinator.data.get("sys", ""))
-        return int(match.group("cpu")) if match else 0
+        return int(match.group("cpu")) if match else None
 
 
 class HuaweiMemorySensor(HuaweiBaseSensor):
@@ -117,11 +117,11 @@ class HuaweiMemorySensor(HuaweiBaseSensor):
         self._attr_unique_id = f"huawei_router_memory_usage_{entry.entry_id}"
 
     @property
-    def native_value(self) -> int:
-        if not self.coordinator.data: 
-            return 0
+    def native_value(self) -> int | None:
+        if not self.coordinator.data:
+            return None
         match = MEM_REGEX.search(self.coordinator.data.get("sys", ""))
-        return int(match.group("mem")) if match else 0
+        return int(match.group("mem")) if match else None
 
 
 class HuaweiOpticRxSensor(HuaweiBaseSensor):
@@ -138,11 +138,11 @@ class HuaweiOpticRxSensor(HuaweiBaseSensor):
         self._attr_unique_id = f"huawei_router_optic_rx_{entry.entry_id}"
 
     @property
-    def native_value(self) -> float:
-        if not self.coordinator.data: 
-            return 0.0
+    def native_value(self) -> float | None:
+        if not self.coordinator.data:
+            return None
         match = OPTIC_RX_REGEX.search(self.coordinator.data.get("sys", ""))
-        return float(match.group("rx")) if match else -40.0
+        return float(match.group("rx")) if match else None
 
 
 class HuaweiOpticTxSensor(HuaweiBaseSensor):
@@ -159,11 +159,11 @@ class HuaweiOpticTxSensor(HuaweiBaseSensor):
         self._attr_unique_id = f"huawei_router_optic_tx_{entry.entry_id}"
 
     @property
-    def native_value(self) -> float:
-        if not self.coordinator.data: 
-            return 0.0
+    def native_value(self) -> float | None:
+        if not self.coordinator.data:
+            return None
         match = OPTIC_TX_REGEX.search(self.coordinator.data.get("sys", ""))
-        return float(match.group("tx")) if match else 0.0
+        return float(match.group("tx")) if match else None
 
 
 class HuaweiOpticTempSensor(HuaweiBaseSensor):
@@ -179,11 +179,11 @@ class HuaweiOpticTempSensor(HuaweiBaseSensor):
         self._attr_unique_id = f"huawei_router_optic_temp_{entry.entry_id}"
 
     @property
-    def native_value(self) -> int:
-        if not self.coordinator.data: 
-            return 0
+    def native_value(self) -> int | None:
+        if not self.coordinator.data:
+            return None
         match = OPTIC_TEMP_REGEX.search(self.coordinator.data.get("sys", ""))
-        return int(match.group("temp")) if match else 0
+        return int(match.group("temp")) if match else None
 
 
 class HuaweiOpticVoltSensor(HuaweiBaseSensor):
@@ -200,13 +200,13 @@ class HuaweiOpticVoltSensor(HuaweiBaseSensor):
         self._attr_unique_id = f"huawei_router_optic_volt_{entry.entry_id}"
 
     @property
-    def native_value(self) -> float:
-        if not self.coordinator.data: 
-            return 0.0
+    def native_value(self) -> float | None:
+        if not self.coordinator.data:
+            return None
         match = OPTIC_VOLT_REGEX.search(self.coordinator.data.get("sys", ""))
         # Напряжение из терминалов роутеров Huawei обычно возвращается в мВ (mV), 
         # переводим в Вольты (V) для красивого отображения, если это необходимо
         if match:
             mv_value = float(match.group("volt"))
             return round(mv_value / 1000.0, 2) if mv_value > 100 else mv_value
-        return 0.0
+        return None

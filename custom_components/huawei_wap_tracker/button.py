@@ -7,6 +7,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.exceptions import HomeAssistantError
 
 # Импортируем DOMAIN из __init__.py
 from . import DOMAIN
@@ -74,8 +75,9 @@ class HuaweiRebootRouterButton(CoordinatorEntity, ButtonEntity):
             # Используем безопасный метод из __init__.py без дублирования логики подключения
             await self.client.execute_single_command("reboot")
             _LOGGER.info("Команда reboot успешно отправлена на роутер Huawei")
-        except Exception as e:
-            _LOGGER.error("Не удалось выполнить перезагрузку роутера по Telnet: %s", e)
+        except Exception as err:
+            _LOGGER.error("Не удалось выполнить перезагрузку роутера по Telnet: %s", err)
+            raise HomeAssistantError("Не удалось отправить команду перезагрузки роутера") from err
 
     @property
     def device_info(self) -> DeviceInfo:
