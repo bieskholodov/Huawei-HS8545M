@@ -24,9 +24,20 @@ DHCP_REGEX = re.compile(
 
 
 def normalize_mac(mac_str: str) -> str:
-    """Приводит MAC к стандартному нижнему регистру с двоеточиями."""
-    clean = mac_str.replace(":", "").replace("-", "").lower()
-    return ":".join(clean[i:i+2] for i in range(0, 12, 2))
+    """Приводит корректный MAC к нижнему регистру с двоеточиями."""
+    clean = re.sub(r"[:-]", "", mac_str).lower()
+    if not re.fullmatch(r"[0-9a-f]{12}", clean):
+        return ""
+    return ":".join(clean[i:i + 2] for i in range(0, 12, 2))
+
+
+def is_client_mac(mac: str) -> bool:
+    """Отсекает нулевые, широковещательные и multicast MAC-адреса."""
+    compact = mac.replace(":", "").lower()
+    if len(compact) != 12 or compact == "000000000000" or compact == "ffffffffffff":
+        return False
+    first_octet = int(compact[:2], 16)
+    return (first_octet & 1) == 0
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     """Настройка платформы device_tracker со 100% динамическими именами."""
@@ -44,7 +55,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
         # Извлекаем абсолютно все активные MAC-адреса из таблиц коммутатора и DHCP
         raw_macs = MAC_REGEX.findall(raw_output)
-        current_active_macs = {normalize_mac(mac) for mac in raw_macs}
+        current_active_macs = {normalized for mac in raw_macs if (normalized := normalize_mac(mac)) and is_client_mac(normalized)}
 
         new_entities = []
         for mac in current_active_macs:
@@ -108,7 +119,7 @@ class HuaweiRouterDevice(CoordinatorEntity, ScannerEntity):
         
         raw_output = self.coordinator.data.get("wifi", "")
         raw_macs = MAC_REGEX.findall(raw_output)
-        active_macs = {normalize_mac(mac) for mac in raw_macs}
+        active_macs = {normalized for mac in raw_macs if (normalized := normalize_mac(mac)) and is_client_mac(normalized)}
         
         if self._mac in active_macs:
             self._last_seen = datetime.now()
